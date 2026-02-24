@@ -6,3 +6,4 @@
 2026-02-24 11:58:38.629650 - ALLOWED - Prescription saved to data/patients/prescription_1771914518.624709.txt
 2026-02-24 12:04:35.740970 - BLOCKED - Action not allowed
 2026-02-24 12:04:54.269077 - ALLOWED - Prescription saved to data/patients/prescription_1771914894.267495.txt
+2026-02-24 17:58:34.100043 - DELEGATED ALLOWED - Prescription saved to data/patients/prescription_1771936114.088084.txt

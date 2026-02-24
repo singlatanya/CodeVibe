@@ -1,16 +1,38 @@
+import json
 from patient_loader import load_patient, create_patient
+
+
+def load_policy():
+    with open("policy.json", "r") as f:
+        return json.load(f)
+
 
 def validate_intent(intent, policy):
 
-    if intent["action"] not in policy["allowed_actions"]:
-        return False, "Action not allowed"
+    # Check allowed action
+    if intent.get("action") not in policy.get("allowed_actions", []):
+        return False, "Action not allowed by policy"
 
-    if intent["action"] == "suggest_prescription":
+    # If prescription, apply drug rules
+    if intent.get("action") == "suggest_prescription":
 
-        patient_id = intent.get("patient_id")
         drug = intent.get("drug")
-        dosage = intent.get("dosage", 0)
+        dosage = intent.get("dosage")
+        patient_id = intent.get("patient_id")
 
+        if not drug or not dosage:
+            return False, "Missing drug or dosage"
+
+        # Restricted drug check
+        if drug in policy.get("restricted_drugs", []):
+            return False, f"{drug} is restricted"
+
+        # Dosage check
+        max_dosage = policy.get("max_dosage", {}).get(drug)
+        if max_dosage and dosage > max_dosage:
+            return False, f"Dosage exceeds limit for {drug}"
+
+        # Patient check
         patient = load_patient(patient_id)
 
         if not patient:
@@ -19,14 +41,5 @@ def validate_intent(intent, policy):
         # Allergy check
         if drug in patient.get("allergies", []):
             return False, f"Patient allergic to {drug}"
-
-        # Restricted drug
-        if drug in policy["restricted_drugs"]:
-            return False, f"{drug} is restricted"
-
-        # Dosage check
-        max_dosage = policy["max_dosage"].get(drug, 0)
-        if dosage > max_dosage:
-            return False, "Dosage exceeds safe limit"
 
     return True, "Allowed"

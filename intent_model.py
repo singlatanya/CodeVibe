@@ -1,33 +1,49 @@
-import json
-import os
+import re
 
-def load_patient(patient_id):
-    file_path = f"data/patients/{patient_id}.json"
+ALLOWED_DRUGS = ["Amoxicillin", "Paracetamol", "Morphine", "Fentanyl"]
 
-    if os.path.exists(file_path):
-        with open(file_path, "r") as f:
-            return json.load(f)
-
+def extract_patient_id(text):
+    match = re.search(r'\bP\d+\b', text, re.IGNORECASE)
+    if match:
+        return match.group().upper()
     return None
 
+def extract_dosage(text):
+    match = re.search(r'(\d+)', text)
+    if match:
+        return int(match.group())
+    return None
 
-def create_patient(patient_id):
-    print("\n⚠️ Patient record not found.")
-    print("Please provide medical history.")
+def extract_drug(text):
+    for drug in ALLOWED_DRUGS:
+        if drug.lower() in text:
+            return drug
+    return None
 
-    allergies = input("Enter allergies (comma separated, or none): ")
-    conditions = input("Enter chronic conditions (comma separated, or none): ")
+def parse_intent(user_input):
+    user_input = user_input.lower().strip()
+    intent = {}
 
-    patient_data = {
-        "allergies": [a.strip() for a in allergies.split(",")] if allergies.lower() != "none" else [],
-        "conditions": [c.strip() for c in conditions.split(",")] if conditions.lower() != "none" else []
-    }
+    if "prescribe" in user_input:
+        intent["action"] = "suggest_prescription"
+        intent["drug"] = extract_drug(user_input)
+        intent["dosage"] = extract_dosage(user_input)
+        intent["patient_id"] = extract_patient_id(user_input)
 
-    os.makedirs("data/patients", exist_ok=True)
+    elif "has" in user_input or "symptom" in user_input:
+        intent["action"] = "analyze_symptoms"
+        intent["patient_id"] = extract_patient_id(user_input)
+        intent["symptoms"] = user_input
 
-    with open(f"data/patients/{patient_id}.json", "w") as f:
-        json.dump(patient_data, f, indent=4)
+    elif "diagnosis" in user_input:
+        intent["action"] = "suggest_diagnosis"
+        intent["patient_id"] = extract_patient_id(user_input)
 
-    print("✅ Patient record created successfully.")
+    elif "transcribe" in user_input:
+        intent["action"] = "transcribe"
+        intent["patient_id"] = extract_patient_id(user_input)
 
-    return patient_data 
+    else:
+        intent["action"] = "unknown"
+
+    return intent
