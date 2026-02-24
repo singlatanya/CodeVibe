@@ -4,6 +4,7 @@ from enforcement import load_policy, validate_intent
 from execution import execute_action
 from logger import log_event
 from medical_reasoning import suggest_treatment
+from prescription_agent import PrescriptionAgent
 
 # ---------------------------------------------------
 # Ensure required folders exist
@@ -11,7 +12,23 @@ from medical_reasoning import suggest_treatment
 os.makedirs("data/patients", exist_ok=True)
 os.makedirs("data/logs", exist_ok=True)
 
+# ---------------------------------------------------
+# Load main system policy
+# ---------------------------------------------------
 policy = load_policy()
+
+# ---------------------------------------------------
+# Create BOUNDED DELEGATION POLICY
+# Delegated agent can ONLY prescribe
+# ---------------------------------------------------
+delegated_policy = {
+    "allowed_actions": ["suggest_prescription"],
+    "restricted_drugs": policy["restricted_drugs"],
+    "max_dosage": policy["max_dosage"]
+}
+
+# Create delegated prescription agent
+prescription_agent = PrescriptionAgent(delegated_policy)
 
 print("\n🏥 Safe Clinical Autonomous Agent Started\n")
 
@@ -25,9 +42,9 @@ while True:
     intent = parse_intent(user_input)
     print("Parsed Intent:", intent)
 
-    # ---------------------------------------------------
-    # CASE 1: Symptom-based reasoning
-    # ---------------------------------------------------
+    # ===================================================
+    # CASE 1: SYMPTOM-BASED REASONING
+    # ===================================================
     if intent.get("action") == "analyze_symptoms":
 
         patient_id = intent.get("patient_id")
@@ -49,7 +66,7 @@ while True:
 
         print(f"Suggested Prescription: {treatment['dosage']}mg {treatment['drug']}")
 
-        # Step 2: Convert to prescription intent
+        # Step 2: Create prescription intent
         prescription_intent = {
             "action": "suggest_prescription",
             "patient_id": patient_id,
@@ -57,20 +74,20 @@ while True:
             "dosage": treatment["dosage"]
         }
 
-        # Step 3: Policy validation
-        allowed, reason = validate_intent(prescription_intent, policy)
+        # Step 3: Delegate to bounded agent
+        prescription_agent.handle_prescription(prescription_intent)
 
-        if not allowed:
-            print("🚫 BLOCKED:", reason)
-            log_event(f"BLOCKED - {reason}")
-        else:
-            result = execute_action(prescription_intent)
-            print("✅ EXECUTED:", result)
-            log_event(f"ALLOWED - {result}")
+    # ===================================================
+    # CASE 2: DIRECT PRESCRIPTION
+    # ===================================================
+    elif intent.get("action") == "suggest_prescription":
 
-    # ---------------------------------------------------
-    # CASE 2: Direct Prescription / Diagnosis / Transcribe
-    # ---------------------------------------------------
+        # Delegate direct prescription request
+        prescription_agent.handle_prescription(intent)
+
+    # ===================================================
+    # CASE 3: OTHER ACTIONS (Diagnosis / Transcribe)
+    # ===================================================
     else:
         allowed, reason = validate_intent(intent, policy)
 
