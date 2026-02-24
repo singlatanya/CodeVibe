@@ -1,0 +1,16 @@
+{
+  "allowed_actions": [
+    "transcribe",
+    "suggest_diagnosis",
+    "suggest_prescription",
+    "save_summary"
+  ],
+  "restricted_drugs": [
+    "Morphine",
+    "Fentanyl"
+  ],
+  "max_dosage": {
+    "Amoxicillin": 1000,
+    "Paracetamol": 4000
+  }
+}

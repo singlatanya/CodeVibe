@@ -1,0 +1,8 @@
+2026-02-23 22:32:03.261816 - ALLOWED - Prescription saved to data/patients/prescription_1771866123.260657.txt
+2026-02-23 22:32:17.756323 - BLOCKED - Morphine is restricted
+2026-02-23 22:35:43.280715 - BLOCKED - Dosage exceeds safe limit (1000mg)
+2026-02-23 22:36:52.819961 - BLOCKED - Action not allowed
+2026-02-23 22:37:09.805852 - BLOCKED - Action not allowed
+2026-02-24 11:58:38.629650 - ALLOWED - Prescription saved to data/patients/prescription_1771914518.624709.txt
+2026-02-24 12:04:35.740970 - BLOCKED - Action not allowed
+2026-02-24 12:04:54.269077 - ALLOWED - Prescription saved to data/patients/prescription_1771914894.267495.txt
